@@ -1,0 +1,105 @@
+.product-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.form-section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+  color: var(--admin-text);
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-group label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--admin-text-secondary);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+  background-color: #fff;
+  color: var(--admin-text);
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--admin-accent);
+  box-shadow: 0 0 0 3px rgba(219,68,68,0.1);
+}
+
+.form-group textarea {
+  resize: vertical;
+}
+
+.price-section {
+  border: 2px solid rgba(219,68,68,0.2);
+  background: rgba(219,68,68,0.02);
+}
+
+.image-upload-area {
+  border: 2px dashed var(--admin-border);
+  border-radius: 8px;
+  padding: 3rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  min-height: 180px;
+  text-align: center;
+}
+
+.image-upload-area:hover {
+  border-color: var(--admin-accent);
+  background: rgba(219,68,68,0.03);
+}
+
+.image-upload-area p {
+  font-size: 0.9rem;
+  color: var(--admin-text-secondary);
+}
+
+.image-upload-area span {
+  font-size: 0.8rem;
+  color: #aaa;
+}
+
+.image-preview {
+  width: 200px;
+  height: 160px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding-bottom: 2rem;
+}

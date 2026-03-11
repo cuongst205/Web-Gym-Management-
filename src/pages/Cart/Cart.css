@@ -1,0 +1,138 @@
+.cart-page {
+  padding-top: 4rem;
+  padding-bottom: 8rem;
+}
+
+.cart-table-container {
+  margin-bottom: 2rem;
+}
+
+.cart-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 2rem;
+}
+
+.cart-table th {
+  text-align: left;
+  padding: 1rem 2rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  border-radius: 4px;
+}
+
+.cart-table td {
+  padding: 1.5rem 2rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  background-color: #fff;
+}
+
+.cart-table td:first-child { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+.cart-table td:last-child { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+
+.product-col {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: relative;
+}
+
+.remove-item {
+  position: absolute;
+  top: 1rem;
+  left: 0.5rem;
+  background-color: var(--primary-color);
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-col img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-left: 1.5rem;
+}
+
+.qty-control {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border: 1px solid rgba(0,0,0,0.3);
+  padding: 0.25rem 0.5rem 0.25rem 1rem;
+  border-radius: 4px;
+  width: 70px;
+  justify-content: space-between;
+}
+
+.qty-btns {
+  display: flex;
+  flex-direction: column;
+}
+
+.qty-btns button {
+  font-size: 10px;
+  height: 12px;
+}
+
+.cart-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5rem;
+}
+
+.cart-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.coupon-section {
+  display: flex;
+  gap: 1rem;
+  flex: 1;
+}
+
+.coupon-section input {
+  padding: 1rem;
+  border: 1px solid var(--text-dark);
+  border-radius: 4px;
+  width: 300px;
+  outline: none;
+}
+
+.cart-total {
+  flex: 0 0 450px;
+  border: 1.5px solid var(--text-dark);
+  border-radius: 4px;
+  padding: 2rem;
+}
+
+.cart-total h3 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 1rem 0;
+  border-bottom: 1px solid rgba(0,0,0,0.3);
+}
+
+.total-row.final {
+  border-bottom: none;
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+
+.checkout-btn {
+  width: 100%;
+  padding: 1rem;
+}

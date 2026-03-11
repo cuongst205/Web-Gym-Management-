@@ -1,0 +1,56 @@
+.footer {
+  background-color: var(--text-dark);
+  color: var(--text-light);
+  padding-top: 4rem;
+  margin-top: 4rem;
+}
+
+.footer-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+.footer-section h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+
+.footer-section p {
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  color: #FAFAFA;
+}
+
+.subscribe-input {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--text-light);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 1rem;
+}
+
+.subscribe-input input {
+  background: transparent;
+  border: none;
+  padding: 0.75rem 1rem;
+  color: var(--text-light);
+  outline: none;
+  width: 100%;
+}
+
+.subscribe-input button {
+  color: var(--text-light);
+  padding: 0.75rem 1rem;
+}
+
+.footer-bottom {
+  text-align: center;
+  padding: 1.5rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.875rem;
+}

@@ -1,0 +1,72 @@
+.order-info {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.order-info p {
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  color: var(--admin-text-secondary);
+}
+
+.order-id {
+  font-size: 1.1rem !important;
+  color: var(--admin-text) !important;
+}
+
+.order-items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.order-item-card {
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.order-item-card img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+}
+
+.order-item-info {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--admin-text-secondary);
+}
+
+.item-name {
+  font-weight: 600;
+  color: var(--admin-text) !important;
+  font-size: 0.9rem !important;
+  margin-bottom: 4px;
+}
+
+.item-total {
+  color: var(--admin-text) !important;
+  font-weight: 600 !important;
+}
+
+.order-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1rem;
+  border-top: 1px solid var(--admin-border);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.order-grand-total {
+  color: var(--admin-accent);
+  font-size: 1.25rem;
+}

@@ -1,0 +1,48 @@
+.dashboard-content {
+  padding: 0 1.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.chart-card {
+  flex: 1;
+}
+
+.section-label {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--admin-text);
+  margin-bottom: 1.5rem;
+}
+
+.chart-wrapper {
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+
+.total-revenue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.5rem 0 0.5rem;
+}
+
+.revenue-number {
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: var(--admin-accent);
+}
+
+.revenue-label {
+  font-size: 0.875rem;
+  color: var(--admin-text-secondary);
+}
+
+.product-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+}

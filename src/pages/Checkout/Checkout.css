@@ -1,0 +1,159 @@
+.checkout-page {
+  padding: 2rem 1rem 6rem;
+}
+
+.checkout-title {
+  font-size: 2.25rem;
+  font-weight: 500;
+  margin-bottom: 3rem;
+  letter-spacing: 0.04em;
+}
+
+.checkout-layout {
+  display: flex;
+  gap: 5rem;
+  align-items: flex-start;
+}
+
+/* Billing Form */
+.billing-form {
+  flex: 1;
+}
+
+.billing-form .form-group {
+  margin-bottom: 2rem;
+}
+
+.billing-form label {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.billing-form label span {
+  color: var(--primary-color);
+  margin-left: 2px;
+}
+
+.billing-form input {
+  width: 100%;
+  padding: 0.75rem 0;
+  border: none;
+  border-bottom: none;
+  background-color: var(--bg-secondary);
+  border-radius: 4px;
+  padding: 1rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.billing-form input:focus {
+  box-shadow: 0 0 0 2px var(--primary-color);
+}
+
+/* Order Summary */
+.order-summary {
+  flex: 0 0 420px;
+}
+
+.order-items {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.order-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.order-item img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.item-name {
+  flex: 1;
+  font-size: 0.9rem;
+}
+
+.item-price {
+  font-weight: 500;
+}
+
+.order-totals {
+  margin-bottom: 2rem;
+}
+
+.order-totals .total-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 1rem 0;
+  border-bottom: 1px solid rgba(0,0,0,0.15);
+}
+
+.order-totals .total-row.final {
+  border-bottom: none;
+  font-weight: 600;
+}
+
+/* Payment Methods */
+.payment-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.payment-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.payment-option input[type="radio"] {
+  accent-color: var(--text-dark);
+  width: 18px;
+  height: 18px;
+}
+
+.card-icons {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.card-icons img {
+  height: 24px;
+  width: auto;
+}
+
+/* Coupon */
+.checkout-coupon {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.checkout-coupon input {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--text-dark);
+  border-radius: 4px;
+  outline: none;
+  font-family: inherit;
+}
+
+/* Place Order */
+.place-order-btn {
+  padding: 1rem 3rem;
+  font-size: 1rem;
+}
