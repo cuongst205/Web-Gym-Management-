@@ -40,7 +40,7 @@ const Cart = () => {
             <tr>
               <td className="product-col">
                 <button className="remove-item">×</button>
-                <img src="https://images.unsplash.com/photo-1598266663412-fbfb41a998bb?auto=format&fit=crop&q=80&w=50&h=50" alt="product" />
+                <img src="https://www.thethaodaiviet.vn/images/upload/Image/day-thung-tap-the-luc-38mm-dai-12m-1484366598232.jpg" alt="product" />
                 <span>Dây thừng tập thể lực</span>
               </td>
               <td>450.000đ</td>

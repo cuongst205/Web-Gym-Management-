@@ -71,7 +71,11 @@ const Header = () => {
                   <Link to="/cart" className="dropdown-item" onClick={() => setShowDropdown(false)}>
                     <ShoppingCart size={16} /> Đơn hàng của tôi
                   </Link>
-                  <button className="dropdown-item logout-item" onClick={() => { setShowDropdown(false); navigate('/login') }}>
+                  <button className="dropdown-item logout-item" onClick={() => { 
+                    setShowDropdown(false); 
+                    localStorage.removeItem('currentUser');
+                    navigate('/login');
+                  }}>
                     <LogOut size={16} /> Logout
                   </button>
                 </div>

@@ -190,6 +190,20 @@ hr {
   font-weight: 500;
 }
 
+.add-to-cart-btn-detail {
+  flex: 1;
+  background-color: transparent;
+  color: var(--primary-color);
+  border: 1px solid var(--primary-color);
+  font-weight: 500;
+  transition: var(--transition);
+}
+
+.add-to-cart-btn-detail:hover {
+  background-color: var(--primary-color);
+  color: var(--text-light);
+}
+
 .buy-now {
   flex: 1;
 }

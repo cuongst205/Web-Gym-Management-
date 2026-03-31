@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { User, Mail, Phone, MapPin, Shield } from 'lucide-react'
 import './Account.css'
@@ -5,13 +6,21 @@ import './Account.css'
 const Account = () => {
   const navigate = useNavigate()
 
+  const [user, setUser] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    address: '',
+  })
 
-  const user = {
-    name: 'Quoc Cuong',
-    email: 'cuongst205@gmail.com',
-    phone: '+84 901 234 567',
-    address: 'Trieu Khuc, Thanh Liệt, Hà Nội',
-  }
+  useEffect(() => {
+    const storedUser = localStorage.getItem('currentUser')
+    if (storedUser) {
+      setUser(JSON.parse(storedUser))
+    } else {
+      navigate('/login')
+    }
+  }, [navigate])
 
   return (
     <div className="account-page container">

@@ -9,7 +9,7 @@ const AdminProfile = () => {
     name: 'Admin User',
     email: 'admin@gymshop.vn',
     phone: '+84 901 234 567',
-    address: '123 Nguyễn Văn Linh, Q.7, TP.HCM',
+    address: '111 Nguyễn Trãi, Thanh Xuân, Hà Nội',
     role: 'Quản trị viên',
   })
   const [editing, setEditing] = useState(false)

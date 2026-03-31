@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Package, ShoppingBag, User, LogOut, ChevronLeft } from 'lucide-react'
+import { LayoutDashboard, Package, ShoppingBag, Users, User, LogOut, ChevronLeft } from 'lucide-react'
 import { useState } from 'react'
 import './AdminLayout.css'
 
@@ -17,7 +17,7 @@ const AdminLayout = ({ children }) => {
       <aside className="admin-sidebar">
         <div className="sidebar-header">
           <div className="admin-logo">
-            <span className="logo-icon">Av</span>
+            <span className="logo-icon">GS</span>
             {!collapsed && <span className="logo-text">GymShop Admin</span>}
           </div>
         </div>
@@ -34,6 +34,10 @@ const AdminLayout = ({ children }) => {
           <NavLink to="/admin/orders" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
             <ShoppingBag size={20} />
             {!collapsed && <span>Quản lý đơn hàng</span>}
+          </NavLink>
+          <NavLink to="/admin/users" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
+            <Users size={20} />
+            {!collapsed && <span>Quản lý người dùng</span>}
           </NavLink>
         </nav>
 

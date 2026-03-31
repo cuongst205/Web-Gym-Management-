@@ -21,6 +21,7 @@ import AdminProductForm from './admin/Products/AdminProductForm'
 import AdminOrders from './admin/Orders/AdminOrders'
 import AdminOrderDetail from './admin/Orders/AdminOrderDetail'
 import AdminProfile from './admin/Profile/AdminProfile'
+import AdminUsers from './admin/Users/AdminUsers'
 
 // Storefront wrapper
 const StoreFront = ({ children }) => (
@@ -44,6 +45,7 @@ function App() {
       <Route path="/admin/orders" element={<AdminOrders />} />
       <Route path="/admin/orders/:id" element={<AdminOrderDetail />} />
       <Route path="/admin/profile" element={<AdminProfile />} />
+      <Route path="/admin/users" element={<AdminUsers />} />
 
       {/* Storefront routes */}
       <Route path="/" element={<StoreFront><Home /></StoreFront>} />

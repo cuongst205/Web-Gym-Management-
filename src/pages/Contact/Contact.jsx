@@ -19,7 +19,7 @@ const Contact = () => {
             <div>
               <h4>Call To Us</h4>
               <p>We are available 24/7, 7 days a week.</p>
-              <p><strong>Phone: +88015-88888-9999</strong></p>
+              <p><strong>Phone: +98 123 456 789</strong></p>
             </div>
           </div>
 
@@ -41,7 +41,7 @@ const Contact = () => {
             <div className="info-icon"><MapPin size={22} /></div>
             <div>
               <h4>Our Address</h4>
-              <p>123 Nguyễn Văn Linh, Q.7, TP.HCM, Việt Nam</p>
+              <p>111 Nguyễn Trãi, Thanh Xuân, Hà Nội</p>
             </div>
           </div>
         </div>

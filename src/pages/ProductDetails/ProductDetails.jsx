@@ -64,6 +64,7 @@ const ProductDetails = () => {
               <span>{quantity}</span>
               <button onClick={() => setQuantity(quantity + 1)} className="plus"><Plus size={20} /></button>
             </div>
+            <button className="btn add-to-cart-btn-detail">Add To Cart</button>
             <Link to="/checkout" className="btn btn-primary buy-now">Buy Now</Link>
           </div>
 
