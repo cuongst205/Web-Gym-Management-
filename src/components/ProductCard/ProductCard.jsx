@@ -1,8 +1,38 @@
+import { useState } from 'react'
 import { Eye, ShoppingCart } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useCart } from '../../context/CartContext'
+import { useAuth } from '../../context/AuthContext'
 import './ProductCard.css'
 
-const ProductCard = ({ id, name, price, oldPrice, image, discount }) => {
+const ProductCard = ({ id, name, price, oldPrice, image, discount, product }) => {
+  const { addToCart } = useCart()
+  const { isLoggedIn } = useAuth()
+  const navigate = useNavigate()
+  const [added, setAdded] = useState(false)
+
+  const handleAddToCart = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+
+    if (!isLoggedIn()) {
+      navigate('/login')
+      return
+    }
+
+    if (!product) return
+
+    try {
+      addToCart(product, 1)
+      setAdded(true)
+      setTimeout(() => setAdded(false), 1500)
+    } catch (err) {
+      if (err.message === 'LOGIN_REQUIRED') {
+        navigate('/login')
+      }
+    }
+  }
+
   return (
     <div className="product-card">
       <div className="product-image-container">
@@ -10,12 +40,12 @@ const ProductCard = ({ id, name, price, oldPrice, image, discount }) => {
         <img src={image} alt={name} className="product-image" />
         
         <div className="product-actions">
-          <button className="action-btn"><Eye size={20} /></button>
+          <Link to={`/product/${id}`} className="action-btn"><Eye size={20} /></Link>
         </div>
         
-        <button className="add-to-cart-btn">
+        <button className={`add-to-cart-btn ${added ? 'added' : ''}`} onClick={handleAddToCart}>
           <ShoppingCart size={20} />
-          <span>Add To Cart</span>
+          <span>{added ? '✓ Đã thêm' : 'Add To Cart'}</span>
         </button>
       </div>
 

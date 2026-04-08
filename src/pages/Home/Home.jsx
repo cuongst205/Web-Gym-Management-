@@ -1,40 +1,61 @@
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import ProductCard from '../../components/ProductCard/ProductCard'
+import { fetchApi } from '../../api/apiClient'
 import './Home.css'
 
-const CATEGORIES = [
-  'Ghế Massage',
-  'Máy Chạy Bộ',
-  'Xe Đạp Thể Lực',
-  'Dàn tạ đa năng',
-  'Tạ Đơn',
-  'Máy Massage',
-  'Máy Đo Huyết Áp',
-  'Sản Phẩm Khác',
-]
-
-const DUMMY_PRODUCTS = [
-  { id: 1, name: 'Tạ Tay / Tạ Dumbell 10 KG', price: '300.000', oldPrice: '400.000', image: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&q=80&w=300&h=300', discount: 25 },
-  { id: 2, name: 'Tạ Tay / Tạ Dumbell 20 KG', price: '600.000', image: 'https://st.meta.vn/img/thumb.ashx/498x500x95/Data/image/2016/10/20/ta-tay-Inox-XD-051-20kg-500.jpg' },
-  { id: 3, name: 'Ghế tập tạ đa năng', price: '1.200.000', oldPrice: '1.500.000', image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=300&h=300', discount: 20 },
-  { id: 4, name: 'Dây thừng tập thể lực', price: '450.000', image: 'https://www.thethaodaiviet.vn/images/upload/Image/day-thung-tap-the-luc-38mm-dai-12m-1484366598232.jpg' },
-]
-
 const Home = () => {
+  const [products, setProducts] = useState([])
+  const [categories, setCategories] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const [productsData, categoriesData] = await Promise.all([
+          fetchApi('/products'),
+          fetchApi('/categories'),
+        ])
+        setProducts(productsData)
+        setCategories(categoriesData)
+      } catch (err) {
+        console.error('Lỗi tải dữ liệu:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadData()
+  }, [])
+
+  const formatPrice = (price) => {
+    return Number(price).toLocaleString('vi-VN')
+  }
+
   return (
     <div className="home-page">
       <section className="hero-section container">
         {/* Category Sidebar */}
         <div className="category-sidebar">
-          {CATEGORIES.map(cat => (
-            <Link
-              key={cat}
-              to={`/search?category=${encodeURIComponent(cat)}`}
-              className="category-link"
-            >
-              {cat}
-            </Link>
-          ))}
+          {categories.length > 0
+            ? categories.map(cat => (
+                <Link
+                  key={cat.categoryId}
+                  to={`/search?categoryId=${cat.categoryId}`}
+                  className="category-link"
+                >
+                  {cat.categoryName}
+                </Link>
+              ))
+            : ['Ghế Massage', 'Máy Chạy Bộ', 'Xe Đạp Thể Lực', 'Dàn tạ đa năng', 'Tạ Đơn', 'Máy Massage'].map(cat => (
+                <Link
+                  key={cat}
+                  to={`/search?category=${encodeURIComponent(cat)}`}
+                  className="category-link"
+                >
+                  {cat}
+                </Link>
+              ))
+          }
         </div>
 
         {/* Hero Banner */}
@@ -62,11 +83,22 @@ const Home = () => {
         </div>
         <h3 className="section-heading">Explore Our Products</h3>
 
-        <div className="product-grid">
-          {DUMMY_PRODUCTS.map(product => (
-            <ProductCard key={product.id} {...product} />
-          ))}
-        </div>
+        {loading ? (
+          <p style={{ textAlign: 'center', padding: '2rem', color: '#888' }}>Đang tải sản phẩm...</p>
+        ) : (
+          <div className="product-grid">
+            {products.map(product => (
+              <ProductCard
+                key={product.productId}
+                id={product.productId}
+                name={product.productName}
+                price={formatPrice(product.price)}
+                image={product.thumbnail}
+                product={product}
+              />
+            ))}
+          </div>
+        )}
       </section>
     </div>
   )

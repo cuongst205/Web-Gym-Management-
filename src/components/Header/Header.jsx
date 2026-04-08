@@ -1,12 +1,16 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ShoppingCart, User, Search, LogOut } from 'lucide-react'
+import { ShoppingCart, User, Search, LogOut, Package } from 'lucide-react'
+import { useAuth } from '../../context/AuthContext'
+import { useCart } from '../../context/CartContext'
 import './Header.css'
 
 const Header = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [showDropdown, setShowDropdown] = useState(false)
   const navigate = useNavigate()
+  const { user, isLoggedIn, logout } = useAuth()
+  const { totalItems } = useCart()
 
   const handleSearch = (e) => {
     e.preventDefault()
@@ -14,6 +18,12 @@ const Header = () => {
       navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`)
       setSearchQuery('')
     }
+  }
+
+  const handleLogout = () => {
+    setShowDropdown(false)
+    logout()
+    navigate('/login')
   }
 
   return (
@@ -37,7 +47,11 @@ const Header = () => {
             <Link to="/">Trang chủ</Link>
             <Link to="/contact">Contact</Link>
             <Link to="/about">About</Link>
-            <Link to="/signup">Sign Up</Link>
+            {!isLoggedIn() ? (
+              <Link to="/signup">Sign Up</Link>
+            ) : (
+              <span className="nav-username">Xin chào, {user.username}</span>
+            )}
           </nav>
 
           <div className="nav-actions">
@@ -50,8 +64,11 @@ const Header = () => {
               />
               <button type="submit"><Search size={20} /></button>
             </form>
-            <Link to="/cart" className="icon-btn">
+            <Link to="/cart" className="icon-btn cart-icon-wrapper">
               <ShoppingCart size={24} />
+              {totalItems > 0 && (
+                <span className="cart-badge">{totalItems}</span>
+              )}
             </Link>
 
             {/* Avatar with Dropdown */}
@@ -65,19 +82,33 @@ const Header = () => {
 
               {showDropdown && (
                 <div className="avatar-dropdown">
-                  <Link to="/account" className="dropdown-item" onClick={() => setShowDropdown(false)}>
-                    <User size={16} /> My Account
-                  </Link>
-                  <Link to="/cart" className="dropdown-item" onClick={() => setShowDropdown(false)}>
-                    <ShoppingCart size={16} /> Đơn hàng của tôi
-                  </Link>
-                  <button className="dropdown-item logout-item" onClick={() => { 
-                    setShowDropdown(false); 
-                    localStorage.removeItem('currentUser');
-                    navigate('/login');
-                  }}>
-                    <LogOut size={16} /> Logout
-                  </button>
+                  {isLoggedIn() ? (
+                    <>
+                      <Link to="/account" className="dropdown-item" onClick={() => setShowDropdown(false)}>
+                        <User size={16} /> My Account
+                      </Link>
+                      <Link to="/cart" className="dropdown-item" onClick={() => setShowDropdown(false)}>
+                        <Package size={16} /> Đơn hàng của tôi
+                      </Link>
+                      {user?.role === 'ADMIN' && (
+                        <Link to="/admin" className="dropdown-item" onClick={() => setShowDropdown(false)}>
+                          <Package size={16} /> Admin Panel
+                        </Link>
+                      )}
+                      <button className="dropdown-item logout-item" onClick={handleLogout}>
+                        <LogOut size={16} /> Logout
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <Link to="/login" className="dropdown-item" onClick={() => setShowDropdown(false)}>
+                        <User size={16} /> Đăng nhập
+                      </Link>
+                      <Link to="/signup" className="dropdown-item" onClick={() => setShowDropdown(false)}>
+                        <User size={16} /> Đăng ký
+                      </Link>
+                    </>
+                  )}
                 </div>
               )}
             </div>

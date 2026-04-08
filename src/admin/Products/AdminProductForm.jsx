@@ -1,28 +1,68 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Upload } from 'lucide-react'
 import AdminLayout from '../AdminLayout'
-import { MOCK_PRODUCTS } from '../mockData'
+import { fetchApi } from '../../api/apiClient'
 import '../AdminLayout.css'
 import './AdminProductForm.css'
-
-const CATEGORIES = ['Tạ', 'Yoga', 'Máy tập', 'Phụ kiện', 'Quần áo', 'Khác']
 
 const AdminProductForm = () => {
   const navigate = useNavigate()
   const { id } = useParams()
   const isEdit = Boolean(id)
-  const existing = MOCK_PRODUCTS.find(p => p.id === id)
+
+  const [categories, setCategories] = useState([])
+  const [loading, setLoading] = useState(false)
 
   const [form, setForm] = useState({
-    name: existing?.name || '',
-    sku: existing?.id || '',
-    category: existing?.category || '',
-    price: existing?.price || '',
-    stock: existing?.stock || '',
-    description: existing?.description || '',
+    name: '',
+    sku: '',
+    categoryId: '',
+    price: '',
+    stock: '',
+    description: '',
+    thumbnail: '',
   })
-  const [preview, setPreview] = useState(existing?.image || null)
+  const [preview, setPreview] = useState(null)
+
+  // Fetch categories from API
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        const data = await fetchApi('/categories')
+        setCategories(data)
+      } catch (error) {
+        console.error('Lỗi khi tải danh mục:', error)
+      }
+    }
+    loadCategories()
+  }, [])
+
+  // If editing, fetch product data from API
+  useEffect(() => {
+    if (isEdit) {
+      const loadProduct = async () => {
+        try {
+          const p = await fetchApi(`/products/${id}`)
+          setForm({
+            name: p.productName || '',
+            sku: p.sku || '',
+            categoryId: p.category ? String(p.category.categoryId) : '',
+            price: p.price || '',
+            stock: p.stockQuantity || '',
+            description: p.description || '',
+            thumbnail: p.thumbnail || '',
+          })
+          if (p.thumbnail) setPreview(p.thumbnail)
+        } catch (error) {
+          console.error('Lỗi khi tải sản phẩm:', error)
+          alert('Không tìm thấy sản phẩm!')
+          navigate('/admin/products')
+        }
+      }
+      loadProduct()
+    }
+  }, [id, isEdit, navigate])
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -39,10 +79,45 @@ const AdminProductForm = () => {
     if (file) setPreview(URL.createObjectURL(file))
   }
 
-  const handleSubmit = (e) => {
+  const handleThumbnailUrl = (e) => {
+    setForm({ ...form, thumbnail: e.target.value })
+    if (e.target.value) setPreview(e.target.value)
+  }
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    alert(isEdit ? 'Đã cập nhật sản phẩm!' : 'Đã thêm sản phẩm mới!')
-    navigate('/admin/products')
+    setLoading(true)
+
+    const payload = {
+      productName: form.name,
+      sku: form.sku,
+      price: Number(form.price),
+      stockQuantity: Number(form.stock),
+      thumbnail: form.thumbnail,
+      description: form.description,
+      category: form.categoryId ? { categoryId: Number(form.categoryId) } : null,
+    }
+
+    try {
+      if (isEdit) {
+        await fetchApi(`/products/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        })
+        alert('Đã cập nhật sản phẩm thành công!')
+      } else {
+        await fetchApi('/products', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        })
+        alert('Đã thêm sản phẩm mới thành công!')
+      }
+      navigate('/admin/products')
+    } catch (error) {
+      alert('Lỗi: ' + error.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -65,9 +140,11 @@ const AdminProductForm = () => {
               </div>
               <div className="form-group">
                 <label>Danh mục</label>
-                <select name="category" value={form.category} onChange={handleChange} required>
+                <select name="categoryId" value={form.categoryId} onChange={handleChange} required>
                   <option value="">Chọn danh mục</option>
-                  {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                  {categories.map(c => (
+                    <option key={c.categoryId} value={c.categoryId}>{c.categoryName}</option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -98,6 +175,11 @@ const AdminProductForm = () => {
           {/* Image */}
           <div className="admin-card form-section">
             <h3 className="form-section-title">Hình ảnh</h3>
+            <div className="form-group" style={{ marginBottom: 16 }}>
+              <label>URL hình ảnh</label>
+              <input name="thumbnail" value={form.thumbnail} onChange={handleThumbnailUrl}
+                placeholder="Nhập URL hình ảnh sản phẩm" />
+            </div>
             <div
               className="image-upload-area"
               onDrop={handleDrop}
@@ -110,7 +192,7 @@ const AdminProductForm = () => {
                 <>
                   <Upload size={32} color="#aaa" />
                   <p>Kéo & thả ảnh vào đây hoặc nhấp để tải lên</p>
-                  <span>Tải ảnh sắc nét, tối đa 5 ảnh</span>
+                  <span>Hoặc nhập URL hình ảnh ở trên</span>
                 </>
               )}
               <input id="img-input" type="file" accept="image/*" hidden onChange={handleImageChange} />
@@ -130,7 +212,9 @@ const AdminProductForm = () => {
           <div className="form-actions">
             <button type="button" className="btn-admin-secondary"
               onClick={() => navigate('/admin/products')}>Hủy bỏ</button>
-            <button type="submit" className="btn-admin-primary">Lưu sản phẩm</button>
+            <button type="submit" className="btn-admin-primary" disabled={loading}>
+              {loading ? 'Đang lưu...' : 'Lưu sản phẩm'}
+            </button>
           </div>
         </form>
       </div>

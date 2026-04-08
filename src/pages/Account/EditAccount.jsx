@@ -1,9 +1,14 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { fetchApi } from '../../api/apiClient'
 import './Account.css'
 
 const EditAccount = () => {
   const navigate = useNavigate()
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [userId, setUserId] = useState(null)
+
   const [form, setForm] = useState({
     name: '',
     phone: '',
@@ -15,46 +20,96 @@ const EditAccount = () => {
   })
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('currentUser')
-    if (storedUser) {
-      const u = JSON.parse(storedUser)
-      setForm(prev => ({
-        ...prev,
-        ...u
-      }))
-    } else {
-      navigate('/login')
+    const loadProfile = async () => {
+      try {
+        const storedUser = localStorage.getItem('authUser')
+        if (storedUser) {
+          const authUser = JSON.parse(storedUser)
+          setUserId(authUser.userId)
+
+          // Fetch fresh data from API
+          const currentUser = await fetchApi(`/users/${authUser.userId}`)
+
+          if (currentUser) {
+            setForm(prev => ({
+              ...prev,
+              name: currentUser.username || '',
+              email: currentUser.email || '',
+              phone: currentUser.phone || '',
+              address: currentUser.address || '',
+            }))
+          }
+        } else {
+          navigate('/login')
+        }
+      } catch (error) {
+        console.error('Lỗi khi tải thông tin:', error)
+      } finally {
+        setLoading(false)
+      }
     }
+    loadProfile()
   }, [navigate])
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (form.newPassword && form.newPassword !== form.confirmPassword) {
       alert('Mật khẩu mới không khớp!')
       return
     }
-    const storedUser = localStorage.getItem('currentUser')
-    if (storedUser) {
-      const updatedUser = {
-        ...JSON.parse(storedUser),
-        name: form.name,
-        phone: form.phone,
+
+    if (!userId) return
+
+    setSaving(true)
+    try {
+      const payload = {
+        username: form.name,
         email: form.email,
+        phone: form.phone,
         address: form.address,
       }
+      
       if (form.newPassword) {
-        updatedUser.password = form.newPassword
+        payload.password = form.newPassword
       }
-      localStorage.setItem('currentUser', JSON.stringify(updatedUser))
+
+      await fetchApi(`/users/${userId}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload)
+      })
+
+      // Update localStorage
+      const storedUser = localStorage.getItem('authUser')
+      if (storedUser) {
+        const u = JSON.parse(storedUser)
+        u.username = form.name
+        u.email = form.email
+        localStorage.setItem('authUser', JSON.stringify(u))
+      }
+
+      alert('Đã lưu thay đổi!')
+      navigate('/account')
+    } catch (error) {
+      alert('Lỗi cập nhật: ' + error.message)
+    } finally {
+      setSaving(false)
     }
-    alert('Đã lưu thay đổi!')
-    navigate('/account')
   }
 
   const handleCancel = () => {
     navigate('/account')
+  }
+
+  if (loading) {
+    return (
+      <div className="account-page container">
+        <div style={{ padding: '3rem', textAlign: 'center', color: '#aaa' }}>
+          Đang tải thông tin...
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -102,7 +157,9 @@ const EditAccount = () => {
 
           <div className="account-actions">
             <button type="button" className="btn-cancel" onClick={handleCancel}>Cancel</button>
-            <button type="submit" className="btn btn-primary">Save Changes</button>
+            <button type="submit" className="btn btn-primary" disabled={saving}>
+              {saving ? 'Đang lưu...' : 'Save Changes'}
+            </button>
           </div>
         </form>
       </div>

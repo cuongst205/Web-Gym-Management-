@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Search, UserPlus, Edit2, Trash2, Eye, Users, UserCheck, UserX, Clock, X, AlertTriangle, Lock, Unlock } from 'lucide-react'
 import AdminLayout from '../AdminLayout'
-import { MOCK_USERS } from '../mockData'
+import { fetchApi } from '../../api/apiClient'
 import '../AdminLayout.css'
 import './AdminUsers.css'
 
@@ -11,7 +11,7 @@ const AVATAR_COLORS = [
 ]
 
 const getAvatarColor = (id) => {
-  const idx = parseInt(id.replace(/\D/g, ''), 10) || 0
+  const idx = parseInt(String(id).replace(/\D/g, ''), 10) || 0
   return AVATAR_COLORS[idx % AVATAR_COLORS.length]
 }
 
@@ -23,21 +23,33 @@ const getInitials = (name) => {
     : name.substring(0, 2).toUpperCase()
 }
 
-const ROLE_OPTIONS = ['user', 'admin']
-const STATUS_OPTIONS = ['active', 'locked']
 const TABS = ['Tất cả', 'Hoạt động', 'Bị khóa']
 
 const AdminUsers = () => {
-  // Initialize users with extra fields for management
-  const [users, setUsers] = useState(() =>
-    MOCK_USERS.map((u, i) => ({
-      ...u,
-      role: u.email === 'admin@gmail.com' ? 'admin' : 'user',
-      status: 'active',
-      joinDate: `2024-${String(i + 1).padStart(2, '0')}-15`,
-      totalOrders: Math.floor(Math.random() * 20) + 1,
-    }))
-  )
+  const [users, setUsers] = useState([])
+  
+  useEffect(() => {
+    fetchData()
+  }, [])
+
+  const fetchData = async () => {
+    try {
+      const data = await fetchApi('/users')
+      setUsers(data.map(u => ({
+        id: String(u.userId),
+        name: u.username,
+        email: u.email,
+        phone: u.phone || '',
+        address: u.address || '',
+        role: u.role ? u.role.toLowerCase() : 'user',
+        status: 'active',
+        joinDate: u.createdAt ? u.createdAt.substring(0, 10) : '',
+        totalOrders: 0
+      })))
+    } catch (error) {
+      console.error('Lỗi khi tải danh sách users:', error)
+    }
+  }
 
   const [search, setSearch] = useState('')
   const [activeTab, setActiveTab] = useState('Tất cả')
@@ -119,35 +131,58 @@ const AdminUsers = () => {
     )
   }
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     if (!formData.name || !formData.email) return
-    const newId = `U${String(users.length + 1).padStart(3, '0')}`
-    const newUser = {
-      id: newId,
-      ...formData,
-      status: 'active',
-      joinDate: new Date().toISOString().slice(0, 10),
-      totalOrders: 0,
+    try {
+      await fetchApi('/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          username: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          address: formData.address,
+          role: formData.role === 'admin' ? 'ADMIN' : 'CUSTOMER',
+          password: formData.password || '123456'
+        })
+      })
+      await fetchData()
+      setShowAddModal(false)
+    } catch (e) {
+      alert("Lỗi thêm user: " + e.message)
     }
-    setUsers(prev => [...prev, newUser])
-    setShowAddModal(false)
   }
 
-  const handleEdit = () => {
+  const handleEdit = async () => {
     if (!formData.name || !formData.email) return
-    setUsers(prev =>
-      prev.map(u =>
-        u.id === selectedUser.id
-          ? { ...u, ...formData, password: formData.password || u.password }
-          : u
-      )
-    )
-    setShowEditModal(false)
+    try {
+      await fetchApi(`/users/${selectedUser.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          username: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          address: formData.address,
+          role: formData.role === 'admin' ? 'ADMIN' : 'CUSTOMER',
+          password: formData.password || undefined // Only update if filled
+        })
+      })
+      await fetchData()
+      setShowEditModal(false)
+    } catch (e) {
+      alert("Lỗi cập nhật user: " + e.message)
+    }
   }
 
-  const handleDelete = () => {
-    setUsers(prev => prev.filter(u => u.id !== selectedUser.id))
-    setShowDeleteConfirm(false)
+  const handleDelete = async () => {
+    try {
+      await fetchApi(`/users/${selectedUser.id}`, {
+        method: 'DELETE'
+      })
+      await fetchData()
+      setShowDeleteConfirm(false)
+    } catch (e) {
+      alert("Lỗi xóa user: " + e.message)
+    }
   }
 
   const closeAll = () => {

@@ -1,13 +1,21 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { LayoutDashboard, Package, ShoppingBag, Users, User, LogOut, ChevronLeft } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useAuth } from '../context/AuthContext'
 import './AdminLayout.css'
 
 const AdminLayout = ({ children }) => {
   const navigate = useNavigate()
+  const { user, logout } = useAuth()
   const [collapsed, setCollapsed] = useState(false)
 
+  // Get admin info from AuthContext or localStorage
+  const adminName = user?.username || 'Admin'
+  const adminEmail = user?.email || 'admin@gymshop.vn'
+  const initials = adminName ? adminName.substring(0, 1).toUpperCase() : 'A'
+
   const handleLogout = () => {
+    logout()
     navigate('/login')
   }
 
@@ -43,11 +51,11 @@ const AdminLayout = ({ children }) => {
 
         <div className="sidebar-footer">
           <div className="admin-user">
-            <div className="user-avatar">A</div>
+            <div className="user-avatar">{initials}</div>
             {!collapsed && (
               <div className="user-info">
-                <span className="user-name">Admin User</span>
-                <span className="user-email">admin@gymshop.vn</span>
+                <span className="user-name">{adminName}</span>
+                <span className="user-email">{adminEmail}</span>
               </div>
             )}
           </div>

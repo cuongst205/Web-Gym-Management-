@@ -1,31 +1,37 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ADMIN_CREDENTIALS, MOCK_USERS } from '../../admin/mockData'
+import { useAuth } from '../../context/AuthContext'
 import './Auth.css'
 
 const Login = () => {
   const navigate = useNavigate()
+  const { login } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
-    if (email === ADMIN_CREDENTIALS.email && password === ADMIN_CREDENTIALS.password) {
-      navigate('/admin')
-    } else {
-      const user = MOCK_USERS.find(
-        (u) => (u.email === email || u.phone === email) && u.password === password
-      )
-      if (user) {
-        localStorage.setItem('currentUser', JSON.stringify(user))
-        navigate('/')
-      } else if (email && password) {
-        setError('Email/Số điện thoại hoặc mật khẩu không đúng.')
+
+    if (!email || !password) {
+      setError('Vui lòng nhập đầy đủ email và mật khẩu.')
+      return
+    }
+
+    setLoading(true)
+    try {
+      const data = await login(email, password)
+      if (data.role === 'ADMIN') {
+        navigate('/admin')
       } else {
-        setError('Vui lòng nhập đầy đủ email và mật khẩu.')
+        navigate('/')
       }
+    } catch (err) {
+      setError(err.message || 'Email/Số điện thoại hoặc mật khẩu không đúng.')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -55,7 +61,9 @@ const Login = () => {
           {error && <p style={{ color: '#DB4444', fontSize: '0.875rem', marginTop: -8 }}>{error}</p>}
 
           <div className="auth-actions">
-            <button className="btn btn-primary login-btn" type="submit">Log In</button>
+            <button className="btn btn-primary login-btn" type="submit" disabled={loading}>
+              {loading ? 'Đang đăng nhập...' : 'Log In'}
+            </button>
             <a href="#" className="forgot-password">Forget Password?</a>
           </div>
         </form>

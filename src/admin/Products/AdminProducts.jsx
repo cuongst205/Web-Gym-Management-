@@ -1,20 +1,45 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus, Pencil, Trash2 } from 'lucide-react'
 import AdminLayout from '../AdminLayout'
-import { MOCK_PRODUCTS, formatPrice } from '../mockData'
+import { formatPrice } from '../mockData'
+import { fetchApi } from '../../api/apiClient'
 import '../AdminLayout.css'
 
 const AdminProducts = () => {
-  const [products, setProducts] = useState(MOCK_PRODUCTS)
+  const [products, setProducts] = useState([])
   const [currentPage, setCurrentPage] = useState(1)
   const perPage = 5
   const totalPages = Math.ceil(products.length / perPage)
   const paginated = products.slice((currentPage - 1) * perPage, currentPage * perPage)
 
-  const handleDelete = (id) => {
+  const fetchProducts = async () => {
+    try {
+      const data = await fetchApi('/products')
+      setProducts(data.map(p => ({
+        id: p.productId,
+        name: p.productName,
+        image: p.thumbnail || '',
+        stock: p.stockQuantity,
+        price: p.price
+      })))
+    } catch (error) {
+      console.error('Lỗi khi tải danh sách sản phẩm:', error)
+    }
+  }
+
+  useEffect(() => {
+    fetchProducts()
+  }, [])
+
+  const handleDelete = async (id) => {
     if (window.confirm('Bạn có chắc muốn xóa sản phẩm này?')) {
-      setProducts(products.filter(p => p.id !== id))
+      try {
+        await fetchApi(`/products/${id}`, { method: 'DELETE' })
+        await fetchProducts()
+      } catch (error) {
+        alert('Lỗi khi xóa sản phẩm: ' + error.message)
+      }
     }
   }
 

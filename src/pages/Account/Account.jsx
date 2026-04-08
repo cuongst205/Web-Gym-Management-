@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { User, Mail, Phone, MapPin, Shield } from 'lucide-react'
+import { fetchApi } from '../../api/apiClient'
 import './Account.css'
 
 const Account = () => {
@@ -12,15 +13,47 @@ const Account = () => {
     phone: '',
     address: '',
   })
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('currentUser')
-    if (storedUser) {
-      setUser(JSON.parse(storedUser))
-    } else {
-      navigate('/login')
+    const loadProfile = async () => {
+      try {
+        const storedUser = localStorage.getItem('authUser')
+        if (storedUser) {
+          const authUser = JSON.parse(storedUser)
+
+          // Fetch fresh data from API
+          const currentUser = await fetchApi(`/users/${authUser.userId}`)
+
+          if (currentUser) {
+            setUser({
+              name: currentUser.username || '',
+              email: currentUser.email || '',
+              phone: currentUser.phone || '',
+              address: currentUser.address || '',
+            })
+          }
+        } else {
+          navigate('/login')
+        }
+      } catch (error) {
+        console.error('Lỗi khi tải thông tin:', error)
+      } finally {
+        setLoading(false)
+      }
     }
+    loadProfile()
   }, [navigate])
+
+  if (loading) {
+    return (
+      <div className="account-page container">
+        <div style={{ padding: '3rem', textAlign: 'center', color: '#aaa' }}>
+          Đang tải thông tin...
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="account-page container">
@@ -51,14 +84,14 @@ const Account = () => {
             <div className="detail-label">
               <Phone size={18} /> <span>Điện thoại</span>
             </div>
-            <div className="detail-value">{user.phone}</div>
+            <div className="detail-value">{user.phone || '—'}</div>
           </div>
 
           <div className="profile-detail-row">
             <div className="detail-label">
               <MapPin size={18} /> <span>Địa chỉ</span>
             </div>
-            <div className="detail-value">{user.address}</div>
+            <div className="detail-value">{user.address || '—'}</div>
           </div>
 
         </div>

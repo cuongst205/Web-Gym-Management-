@@ -1,7 +1,50 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useCart } from '../../context/CartContext'
+import { useAuth } from '../../context/AuthContext'
 import './Cart.css'
 
 const Cart = () => {
+  const { items, updateQuantity, removeFromCart, totalAmount } = useCart()
+  const { isLoggedIn } = useAuth()
+  const navigate = useNavigate()
+
+  const formatPrice = (price) => {
+    return Number(price).toLocaleString('vi-VN')
+  }
+
+  if (!isLoggedIn()) {
+    return (
+      <div className="cart-page container">
+        <div className="breadcrumb">
+          Home / <span>Cart</span>
+        </div>
+        <div style={{ textAlign: 'center', padding: '4rem 0' }}>
+          <h3>Bạn cần đăng nhập để xem giỏ hàng</h3>
+          <Link to="/login" className="btn btn-primary" style={{ marginTop: '1rem', display: 'inline-block' }}>
+            Đăng nhập
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="cart-page container">
+        <div className="breadcrumb">
+          Home / <span>Cart</span>
+        </div>
+        <div style={{ textAlign: 'center', padding: '4rem 0' }}>
+          <h3>Giỏ hàng trống</h3>
+          <p style={{ color: '#888', marginTop: '0.5rem' }}>Hãy thêm sản phẩm vào giỏ hàng của bạn!</p>
+          <Link to="/" className="btn btn-primary" style={{ marginTop: '1rem', display: 'inline-block' }}>
+            Tiếp tục mua sắm
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="cart-page container">
       <div className="breadcrumb">
@@ -19,49 +62,32 @@ const Cart = () => {
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td className="product-col">
-                <button className="remove-item">×</button>
-                <img src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&q=80&w=50&h=50" alt="product" />
-                <span>Tạ Tay Dumbell 10 KG</span>
-              </td>
-              <td>300.000đ</td>
-              <td>
-                <div className="qty-control">
-                  <span>02</span>
-                  <div className="qty-btns">
-                    <button>↑</button>
-                    <button>↓</button>
+            {items.map(item => (
+              <tr key={item.productId}>
+                <td className="product-col">
+                  <button className="remove-item" onClick={() => removeFromCart(item.productId)}>×</button>
+                  <img src={item.thumbnail} alt={item.productName} />
+                  <span>{item.productName}</span>
+                </td>
+                <td>{formatPrice(item.price)}đ</td>
+                <td>
+                  <div className="qty-control">
+                    <span>{String(item.quantity).padStart(2, '0')}</span>
+                    <div className="qty-btns">
+                      <button onClick={() => updateQuantity(item.productId, item.quantity + 1)}>↑</button>
+                      <button onClick={() => updateQuantity(item.productId, item.quantity - 1)}>↓</button>
+                    </div>
                   </div>
-                </div>
-              </td>
-              <td>600.000đ</td>
-            </tr>
-            <tr>
-              <td className="product-col">
-                <button className="remove-item">×</button>
-                <img src="https://www.thethaodaiviet.vn/images/upload/Image/day-thung-tap-the-luc-38mm-dai-12m-1484366598232.jpg" alt="product" />
-                <span>Dây thừng tập thể lực</span>
-              </td>
-              <td>450.000đ</td>
-              <td>
-                <div className="qty-control">
-                  <span>01</span>
-                  <div className="qty-btns">
-                    <button>↑</button>
-                    <button>↓</button>
-                  </div>
-                </div>
-              </td>
-              <td>450.000đ</td>
-            </tr>
+                </td>
+                <td>{formatPrice(item.price * item.quantity)}đ</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
 
       <div className="cart-actions">
-        <button className="btn btn-outline">Return To Shop</button>
-        <button className="btn btn-outline">Update Cart</button>
+        <Link to="/" className="btn btn-outline">Return To Shop</Link>
       </div>
 
       <div className="cart-bottom">
@@ -74,7 +100,7 @@ const Cart = () => {
           <h3>Cart Total</h3>
           <div className="total-row">
             <span>Subtotal:</span>
-            <span>1.050.000đ</span>
+            <span>{formatPrice(totalAmount)}đ</span>
           </div>
           <div className="total-row">
             <span>Shipping:</span>
@@ -82,7 +108,7 @@ const Cart = () => {
           </div>
           <div className="total-row final">
             <span>Total:</span>
-            <span>1.050.000đ</span>
+            <span>{formatPrice(totalAmount)}đ</span>
           </div>
           <Link to="/checkout" className="btn btn-primary checkout-btn">Procees to checkout</Link>
         </div>

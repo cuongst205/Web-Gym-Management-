@@ -1,67 +1,110 @@
+import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import { Package, ShoppingBag, Users, TrendingUp, Eye, BarChart3, PieChart } from 'lucide-react'
 import AdminLayout from '../AdminLayout'
-import { MONTHLY_REVENUE, BEST_SELLERS, formatPrice } from '../mockData'
+import { formatPrice, STATUS_COLORS } from '../mockData'
+import { fetchApi } from '../../api/apiClient'
 import '../AdminLayout.css'
 import './AdminDashboard.css'
 
-// Simple SVG line chart
-const LineChart = ({ data }) => {
-  const width = 600
-  const height = 200
-  const padding = { top: 20, right: 20, bottom: 40, left: 80 }
+// Helpers
+const MONTH_NAMES = ['Th1','Th2','Th3','Th4','Th5','Th6','Th7','Th8','Th9','Th10','Th11','Th12']
 
-  const values = data.map(d => d.value)
-  const minVal = Math.min(...values)
-  const maxVal = Math.max(...values)
+function buildMonthlyRevenue(orders) {
+  const map = {}
+  orders.forEach(o => {
+    if (o.orderStatus === 'Đã hủy') return
+    const d = o.orderDate ? new Date(o.orderDate) : null
+    if (!d) return
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`
+    map[key] = (map[key] || 0) + Number(o.totalAmount || 0)
+  })
+  const sorted = Object.entries(map).sort((a,b) => a[0].localeCompare(b[0]))
+  // Show last 6 months at most
+  const recent = sorted.slice(-6)
+  return recent.map(([key, value]) => {
+    const [,m] = key.split('-')
+    return { month: MONTH_NAMES[parseInt(m,10)-1], value }
+  })
+}
 
-  const xStep = (width - padding.left - padding.right) / (data.length - 1)
-  const yScale = (val) =>
-    height - padding.bottom - ((val - minVal) / (maxVal - minVal || 1)) * (height - padding.top - padding.bottom)
-
-  const points = data.map((d, i) => ({
-    x: padding.left + i * xStep,
-    y: yScale(d.value),
-    label: d.month,
-    value: d.value,
-  }))
-
-  const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ')
-  const areaD = `${pathD} L ${points[points.length - 1].x} ${height - padding.bottom} L ${points[0].x} ${height - padding.bottom} Z`
-
-  const yTicks = [minVal, (minVal + maxVal) / 2, maxVal]
-
-  return (
-    <svg width="100%" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet">
-      {/* Y axis ticks */}
-      {yTicks.map((val, i) => (
-        <g key={i}>
-          <line x1={padding.left} y1={yScale(val)} x2={width - padding.right} y2={yScale(val)}
-            stroke="#eee" strokeWidth="1" strokeDasharray="4,4" />
-          <text x={padding.left - 8} y={yScale(val) + 4} textAnchor="end" fontSize="10" fill="#aaa">
-            {(val / 1000000).toFixed(0)}tr
-          </text>
-        </g>
-      ))}
-
-      {/* Area fill */}
-      <path d={areaD} fill="#DB4444" fillOpacity="0.08" />
-
-      {/* Line */}
-      <path d={pathD} fill="none" stroke="#DB4444" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-
-      {/* Dots + labels */}
-      {points.map((p, i) => (
-        <g key={i}>
-          <circle cx={p.x} cy={p.y} r="4" fill="#DB4444" stroke="#fff" strokeWidth="2" />
-          <text x={p.x} y={height - padding.bottom + 16} textAnchor="middle" fontSize="11" fill="#888">
-            {p.label}
-          </text>
-        </g>
-      ))}
-    </svg>
-  )
+function buildStatusStats(orders) {
+  const map = {}
+  orders.forEach(o => {
+    map[o.orderStatus] = (map[o.orderStatus] || 0) + 1
+  })
+  return Object.entries(map).map(([status, count]) => ({ status, count }))
 }
 
 const AdminDashboard = () => {
+  const [stats, setStats] = useState({
+    totalProducts: 0,
+    totalOrders: 0,
+    totalUsers: 0,
+    totalRevenue: 0,
+  })
+  const [products, setProducts] = useState([])
+  const [recentOrders, setRecentOrders] = useState([])
+  const [monthlyRevenue, setMonthlyRevenue] = useState([])
+  const [statusStats, setStatusStats] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const loadDashboard = async () => {
+      try {
+        const [productsData, ordersData, usersData] = await Promise.all([
+          fetchApi('/products'),
+          fetchApi('/orders'),
+          fetchApi('/users'),
+        ])
+
+        // Calculate total revenue from completed orders
+        const totalRevenue = ordersData
+          .filter(o => o.orderStatus === 'Đã hoàn thành' || o.orderStatus === 'Đang giao')
+          .reduce((sum, o) => sum + Number(o.totalAmount || 0), 0)
+
+        setStats({
+          totalProducts: productsData.length,
+          totalOrders: ordersData.length,
+          totalUsers: usersData.length,
+          totalRevenue,
+        })
+
+        // Monthly revenue chart data
+        setMonthlyRevenue(buildMonthlyRevenue(ordersData))
+
+        // Order status distribution
+        setStatusStats(buildStatusStats(ordersData))
+
+        // Top products
+        setProducts(productsData.slice(0, 5).map(p => ({
+          id: p.productId,
+          name: p.productName,
+          price: p.price,
+          stock: p.stockQuantity,
+          image: p.thumbnail || '',
+        })))
+
+        // Recent orders (5 latest)
+        setRecentOrders(ordersData.slice(0, 5).map(o => ({
+          id: String(o.orderId),
+          customer: o.user ? o.user.username : 'Khách vãng lai',
+          date: o.orderDate ? o.orderDate.replace('T', ' ').substring(0, 16) : '',
+          total: o.totalAmount,
+          status: o.orderStatus,
+        })))
+      } catch (error) {
+        console.error('Lỗi khi tải dashboard:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadDashboard()
+  }, [])
+
+  const maxRevenue = Math.max(...monthlyRevenue.map(m => m.value), 1)
+  const totalOrders = statusStats.reduce((s, i) => s + i.count, 0)
+
   return (
     <AdminLayout>
       <div className="admin-page-header">
@@ -69,42 +112,219 @@ const AdminDashboard = () => {
       </div>
 
       <div className="dashboard-content">
-        {/* Revenue Chart */}
-        <div className="admin-card chart-card">
-          <h2 className="section-label">Tổng quan kinh doanh</h2>
-          <div className="chart-wrapper">
-            <LineChart data={MONTHLY_REVENUE} />
+        {/* Stats Cards */}
+        <div className="dashboard-stats">
+          <div className="dashboard-stat-card">
+            <div className="stat-card-icon" style={{ background: 'linear-gradient(135deg, #667eea, #764ba2)' }}>
+              <Package size={24} />
+            </div>
+            <div className="stat-card-info">
+              <h3>{loading ? '—' : stats.totalProducts}</h3>
+              <p>Sản phẩm</p>
+            </div>
           </div>
-          <div className="total-revenue">
-            <span className="revenue-number">{formatPrice(450000000)}</span>
-            <span className="revenue-label">Tổng doanh thu tháng này</span>
+          <div className="dashboard-stat-card">
+            <div className="stat-card-icon" style={{ background: 'linear-gradient(135deg, #f093fb, #f5576c)' }}>
+              <ShoppingBag size={24} />
+            </div>
+            <div className="stat-card-info">
+              <h3>{loading ? '—' : stats.totalOrders}</h3>
+              <p>Đơn hàng</p>
+            </div>
+          </div>
+          <div className="dashboard-stat-card">
+            <div className="stat-card-icon" style={{ background: 'linear-gradient(135deg, #4facfe, #00f2fe)' }}>
+              <Users size={24} />
+            </div>
+            <div className="stat-card-info">
+              <h3>{loading ? '—' : stats.totalUsers}</h3>
+              <p>Người dùng</p>
+            </div>
+          </div>
+          <div className="dashboard-stat-card">
+            <div className="stat-card-icon" style={{ background: 'linear-gradient(135deg, #43e97b, #38f9d7)' }}>
+              <TrendingUp size={24} />
+            </div>
+            <div className="stat-card-info">
+              <h3>{loading ? '—' : formatPrice(stats.totalRevenue)}</h3>
+              <p>Doanh thu</p>
+            </div>
           </div>
         </div>
 
-        {/* Best Sellers */}
-        <div className="admin-card">
-          <h2 className="section-label">Sản phẩm bán chạy nhất trong tháng</h2>
-          <div className="admin-table-wrapper">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Sản phẩm</th>
-                  <th>Tên sản phẩm</th>
-                  <th>Giá</th>
-                  <th>Số lượng bán</th>
-                </tr>
-              </thead>
-              <tbody>
-                {BEST_SELLERS.map(p => (
-                  <tr key={p.id}>
-                    <td><img src={p.image} alt={p.name} className="product-thumb" /></td>
-                    <td>{p.name}</td>
-                    <td>{formatPrice(p.price)}</td>
-                    <td>{p.sold}</td>
+        {/* Revenue Chart + Status Chart */}
+        <div className="dashboard-grid">
+          {/* Monthly Revenue Bar Chart */}
+          <div className="admin-card">
+            <div className="chart-header">
+              <div className="chart-title-row">
+                <BarChart3 size={20} style={{ color: 'var(--admin-accent)' }} />
+                <h2 className="section-label" style={{ marginBottom: 0 }}>Doanh thu theo tháng</h2>
+              </div>
+            </div>
+            <div className="revenue-chart-container">
+              {monthlyRevenue.length === 0 ? (
+                <div className="chart-empty">Chưa có dữ liệu doanh thu</div>
+              ) : (
+                <div className="bar-chart">
+                  {monthlyRevenue.map((m, i) => {
+                    const pct = (m.value / maxRevenue) * 100
+                    return (
+                      <div className="bar-group" key={i}>
+                        <div className="bar-tooltip">{formatPrice(m.value)}</div>
+                        <div className="bar-track">
+                          <div
+                            className="bar-fill"
+                            style={{ height: `${Math.max(pct, 4)}%` }}
+                          />
+                        </div>
+                        <span className="bar-label">{m.month}</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Order Status Distribution */}
+          <div className="admin-card">
+            <div className="chart-header">
+              <div className="chart-title-row">
+                <PieChart size={20} style={{ color: 'var(--admin-accent)' }} />
+                <h2 className="section-label" style={{ marginBottom: 0 }}>Phân bố đơn hàng</h2>
+              </div>
+            </div>
+            <div className="status-chart-container">
+              {statusStats.length === 0 ? (
+                <div className="chart-empty">Chưa có dữ liệu</div>
+              ) : (
+                <>
+                  {/* Donut chart */}
+                  <div className="donut-wrapper">
+                    <svg viewBox="0 0 36 36" className="donut-svg">
+                      {(() => {
+                        let offset = 0
+                        return statusStats.map((item, i) => {
+                          const pct = (item.count / totalOrders) * 100
+                          const dash = `${pct} ${100 - pct}`
+                          const color = STATUS_COLORS[item.status] || '#888'
+                          const el = (
+                            <circle
+                              key={i}
+                              cx="18" cy="18" r="15.915"
+                              fill="none"
+                              stroke={color}
+                              strokeWidth="3.5"
+                              strokeDasharray={dash}
+                              strokeDashoffset={-offset}
+                              strokeLinecap="round"
+                            />
+                          )
+                          offset += pct
+                          return el
+                        })
+                      })()}
+                    </svg>
+                    <div className="donut-center">
+                      <span className="donut-total">{totalOrders}</span>
+                      <span className="donut-label">đơn hàng</span>
+                    </div>
+                  </div>
+                  {/* Legend */}
+                  <div className="status-legend">
+                    {statusStats.map((item, i) => (
+                      <div className="legend-item" key={i}>
+                        <span className="legend-dot" style={{ background: STATUS_COLORS[item.status] || '#888' }} />
+                        <span className="legend-text">{item.status}</span>
+                        <span className="legend-count">{item.count}</span>
+                        <span className="legend-pct">{((item.count / totalOrders) * 100).toFixed(0)}%</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Tables row */}
+        <div className="dashboard-grid">
+          {/* Products Table */}
+          <div className="admin-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <h2 className="section-label" style={{ marginBottom: 0 }}>Sản phẩm</h2>
+              <Link to="/admin/products" className="btn-admin-edit" style={{ fontSize: '0.8rem' }}>
+                Xem tất cả →
+              </Link>
+            </div>
+            <div className="admin-table-wrapper">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Sản phẩm</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Giá</th>
+                    <th>Tồn kho</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {products.map(p => (
+                    <tr key={p.id}>
+                      <td><img src={p.image} alt={p.name} className="product-thumb" /></td>
+                      <td>{p.name}</td>
+                      <td style={{ color: 'var(--admin-accent)', fontWeight: 600 }}>{formatPrice(p.price)}</td>
+                      <td>{p.stock}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Recent Orders */}
+          <div className="admin-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <h2 className="section-label" style={{ marginBottom: 0 }}>Đơn hàng gần đây</h2>
+              <Link to="/admin/orders" className="btn-admin-edit" style={{ fontSize: '0.8rem' }}>
+                Xem tất cả →
+              </Link>
+            </div>
+            <div className="admin-table-wrapper">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentOrders.length === 0 ? (
+                    <tr><td colSpan={5} style={{ textAlign: 'center', color: '#aaa', padding: '2rem' }}>Chưa có đơn hàng nào</td></tr>
+                  ) : recentOrders.map(o => (
+                    <tr key={o.id}>
+                      <td style={{ fontWeight: 600 }}>#{o.id}</td>
+                      <td>{o.customer}</td>
+                      <td>{formatPrice(o.total)}</td>
+                      <td>
+                        <span className="status-badge"
+                          style={{ backgroundColor: STATUS_COLORS[o.status] + '20', color: STATUS_COLORS[o.status] }}>
+                          {o.status}
+                        </span>
+                      </td>
+                      <td>
+                        <Link to={`/admin/orders/${o.id}`} className="btn-admin-edit" style={{ padding: '4px 8px' }}>
+                          <Eye size={14} />
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>

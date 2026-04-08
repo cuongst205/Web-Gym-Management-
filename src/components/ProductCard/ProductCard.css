@@ -83,6 +83,11 @@
   bottom: 0;
 }
 
+.add-to-cart-btn.added {
+  background-color: #4CAF50;
+  bottom: 0;
+}
+
 .product-info {
   display: flex;
   flex-direction: column;

@@ -1,25 +1,100 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { User, Mail, Phone, MapPin, Shield, Save } from 'lucide-react'
 import AdminLayout from '../AdminLayout'
+import { fetchApi } from '../../api/apiClient'
 import '../AdminLayout.css'
 import './AdminProfile.css'
 
 const AdminProfile = () => {
   const [form, setForm] = useState({
-    name: 'Admin User',
-    email: 'admin@gymshop.vn',
-    phone: '+84 901 234 567',
-    address: '111 Nguyễn Trãi, Thanh Xuân, Hà Nội',
-    role: 'Quản trị viên',
+    name: '',
+    email: '',
+    phone: '',
+    address: '',
+    role: '',
   })
   const [editing, setEditing] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [userId, setUserId] = useState(null)
+
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        const savedUser = localStorage.getItem('authUser')
+        if (savedUser) {
+          const authUser = JSON.parse(savedUser)
+          setUserId(authUser.userId)
+
+          // Fetch fresh data from API
+          const users = await fetchApi('/users')
+          const currentUser = users.find(u => u.userId === authUser.userId)
+
+          if (currentUser) {
+            setForm({
+              name: currentUser.username || '',
+              email: currentUser.email || '',
+              phone: currentUser.phone || '',
+              address: currentUser.address || '',
+              role: currentUser.role === 'ADMIN' ? 'Quản trị viên' : 'Người dùng',
+            })
+          }
+        }
+      } catch (error) {
+        console.error('Lỗi khi tải thông tin:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadProfile()
+  }, [])
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault()
-    setEditing(false)
-    alert('Đã cập nhật thông tin thành công!')
+    if (!userId) return
+
+    setSaving(true)
+    try {
+      await fetchApi(`/users/${userId}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          username: form.name,
+          email: form.email,
+          phone: form.phone,
+          address: form.address,
+        })
+      })
+
+      // Update localStorage
+      const savedUser = localStorage.getItem('authUser')
+      if (savedUser) {
+        const authUser = JSON.parse(savedUser)
+        authUser.username = form.name
+        authUser.email = form.email
+        localStorage.setItem('authUser', JSON.stringify(authUser))
+      }
+
+      setEditing(false)
+      alert('Đã cập nhật thông tin thành công!')
+    } catch (error) {
+      alert('Lỗi cập nhật: ' + error.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const initials = form.name ? form.name.substring(0, 1).toUpperCase() : 'A'
+
+  if (loading) {
+    return (
+      <AdminLayout>
+        <div style={{ padding: '3rem', textAlign: 'center', color: '#aaa' }}>
+          Đang tải thông tin...
+        </div>
+      </AdminLayout>
+    )
   }
 
   return (
@@ -32,21 +107,11 @@ const AdminProfile = () => {
         <div className="profile-layout">
           {/* Avatar card */}
           <div className="admin-card profile-avatar-card">
-            <div className="profile-avatar">A</div>
-            <h3>{form.name}</h3>
+            <div className="profile-avatar">{initials}</div>
+            <h3>{form.name || 'Admin'}</h3>
             <p className="profile-role">
               <Shield size={14} /> {form.role}
             </p>
-            <div className="profile-stats">
-              <div>
-                <span className="stat-num">7</span>
-                <span className="stat-label">Đơn hàng hôm nay</span>
-              </div>
-              <div>
-                <span className="stat-num">5</span>
-                <span className="stat-label">Sản phẩm mới</span>
-              </div>
-            </div>
           </div>
 
           {/* Info form */}
@@ -77,13 +142,13 @@ const AdminProfile = () => {
                 <label><Phone size={16} /> Điện thoại</label>
                 {editing
                   ? <input name="phone" value={form.phone} onChange={handleChange} />
-                  : <span>{form.phone}</span>}
+                  : <span>{form.phone || '—'}</span>}
               </div>
               <div className="profile-field">
                 <label><MapPin size={16} /> Địa chỉ</label>
                 {editing
                   ? <input name="address" value={form.address} onChange={handleChange} />
-                  : <span>{form.address}</span>}
+                  : <span>{form.address || '—'}</span>}
               </div>
               <div className="profile-field">
                 <label><Shield size={16} /> Vai trò</label>
@@ -92,8 +157,8 @@ const AdminProfile = () => {
 
               {editing && (
                 <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
-                  <button type="submit" className="btn-admin-primary">
-                    <Save size={14} /> Lưu thay đổi
+                  <button type="submit" className="btn-admin-primary" disabled={saving}>
+                    <Save size={14} /> {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
                   </button>
                   <button type="button" className="btn-admin-secondary" onClick={() => setEditing(false)}>
                     Hủy

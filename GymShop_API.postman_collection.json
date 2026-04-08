@@ -1,0 +1,471 @@
+{
+	"info": {
+		"_postman_id": "gymshop-api-collection",
+		"name": "GymShop API",
+		"description": "GymShop Backend API - Spring Boot\nBase URL: http://localhost:8080",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Đăng nhập (Login)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@gmail.com\",\n    \"password\": \"admin123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "login"]
+						},
+						"description": "Đăng nhập với email và password. Trả về thông tin user và role."
+					}
+				},
+				{
+					"name": "Đăng ký (Register)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"Nguyen Van A\",\n    \"email\": \"nguyenvana@gmail.com\",\n    \"password\": \"123456\",\n    \"phone\": \"0901234567\",\n    \"address\": \"123 Đường ABC, Quận 1, TP.HCM\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "register"]
+						},
+						"description": "Đăng ký tài khoản mới. Role mặc định là CUSTOMER."
+					}
+				}
+			]
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "Lấy tất cả Users",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/users",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users"]
+						},
+						"description": "Lấy danh sách tất cả người dùng."
+					}
+				},
+				{
+					"name": "Lấy User theo ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1",
+									"description": "ID của user cần lấy"
+								}
+							]
+						},
+						"description": "Lấy thông tin chi tiết 1 user theo ID."
+					}
+				},
+				{
+					"name": "Tạo User mới",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"Tran Van B\",\n    \"email\": \"tranvanb@gmail.com\",\n    \"password\": \"123456\",\n    \"phone\": \"0912345678\",\n    \"address\": \"456 Đường XYZ, Quận 3, TP.HCM\",\n    \"role\": \"CUSTOMER\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/users",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users"]
+						},
+						"description": "Tạo user mới (Admin tạo). Role có thể là CUSTOMER hoặc ADMIN."
+					}
+				},
+				{
+					"name": "Cập nhật User",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"Tran Van B Updated\",\n    \"email\": \"tranvanb@gmail.com\",\n    \"password\": \"newpassword\",\n    \"phone\": \"0912345678\",\n    \"address\": \"789 Đường MNO, Quận 5, TP.HCM\",\n    \"role\": \"CUSTOMER\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/users/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "2",
+									"description": "ID của user cần cập nhật"
+								}
+							]
+						},
+						"description": "Cập nhật thông tin user theo ID."
+					}
+				},
+				{
+					"name": "Xóa User",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "2",
+									"description": "ID của user cần xóa"
+								}
+							]
+						},
+						"description": "Xóa user theo ID."
+					}
+				}
+			]
+		},
+		{
+			"name": "Products",
+			"item": [
+				{
+					"name": "Lấy tất cả Products",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/products",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "products"]
+						},
+						"description": "Lấy danh sách tất cả sản phẩm."
+					}
+				},
+				{
+					"name": "Lấy Products theo Category",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/products?categoryId=1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "products"],
+							"query": [
+								{
+									"key": "categoryId",
+									"value": "1",
+									"description": "ID của danh mục"
+								}
+							]
+						},
+						"description": "Lấy danh sách sản phẩm theo danh mục (categoryId)."
+					}
+				},
+				{
+					"name": "Tìm kiếm Products",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/products?keyword=whey",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "products"],
+							"query": [
+								{
+									"key": "keyword",
+									"value": "whey",
+									"description": "Từ khóa tìm kiếm"
+								}
+							]
+						},
+						"description": "Tìm kiếm sản phẩm theo tên (keyword)."
+					}
+				},
+				{
+					"name": "Lấy Product theo ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/products/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "products", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1",
+									"description": "ID của sản phẩm"
+								}
+							]
+						},
+						"description": "Lấy thông tin chi tiết 1 sản phẩm theo ID."
+					}
+				},
+				{
+					"name": "Tạo Product mới",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"productName\": \"Whey Protein Gold Standard\",\n    \"sku\": \"WP-GS-001\",\n    \"price\": 1500000,\n    \"stockQuantity\": 50,\n    \"thumbnail\": \"https://example.com/whey.jpg\",\n    \"description\": \"Whey Protein chất lượng cao, hỗ trợ tăng cơ giảm mỡ\",\n    \"category\": {\n        \"categoryId\": 1\n    }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/products",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "products"]
+						},
+						"description": "Tạo sản phẩm mới. Cần truyền categoryId trong object category."
+					}
+				},
+				{
+					"name": "Cập nhật Product",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"productName\": \"Whey Protein Gold Standard - Updated\",\n    \"sku\": \"WP-GS-001\",\n    \"price\": 1600000,\n    \"stockQuantity\": 45,\n    \"thumbnail\": \"https://example.com/whey-updated.jpg\",\n    \"description\": \"Whey Protein phiên bản mới, cải tiến công thức\",\n    \"category\": {\n        \"categoryId\": 1\n    }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/products/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "products", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1",
+									"description": "ID của sản phẩm cần cập nhật"
+								}
+							]
+						},
+						"description": "Cập nhật thông tin sản phẩm theo ID."
+					}
+				},
+				{
+					"name": "Xóa Product",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/products/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "products", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1",
+									"description": "ID của sản phẩm cần xóa"
+								}
+							]
+						},
+						"description": "Xóa sản phẩm theo ID."
+					}
+				}
+			]
+		},
+		{
+			"name": "Categories",
+			"item": [
+				{
+					"name": "Lấy tất cả Categories",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/categories",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "categories"]
+						},
+						"description": "Lấy danh sách tất cả danh mục sản phẩm."
+					}
+				},
+				{
+					"name": "Lấy Category theo ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/categories/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "categories", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1",
+									"description": "ID của danh mục"
+								}
+							]
+						},
+						"description": "Lấy thông tin chi tiết 1 danh mục theo ID."
+					}
+				}
+			]
+		},
+		{
+			"name": "Orders",
+			"item": [
+				{
+					"name": "Lấy tất cả Orders",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/orders",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "orders"]
+						},
+						"description": "Lấy danh sách tất cả đơn hàng."
+					}
+				},
+				{
+					"name": "Lấy Orders theo User",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/orders?userId=1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "orders"],
+							"query": [
+								{
+									"key": "userId",
+									"value": "1",
+									"description": "ID của user"
+								}
+							]
+						},
+						"description": "Lấy danh sách đơn hàng theo userId."
+					}
+				},
+				{
+					"name": "Lấy Order theo ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/orders/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "orders", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1",
+									"description": "ID của đơn hàng"
+								}
+							]
+						},
+						"description": "Lấy thông tin chi tiết 1 đơn hàng theo ID."
+					}
+				},
+				{
+					"name": "Tạo Order mới",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": 1,\n    \"items\": [\n        {\n            \"productId\": 1,\n            \"quantity\": 2\n        },\n        {\n            \"productId\": 2,\n            \"quantity\": 1\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/orders",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "orders"]
+						},
+						"description": "Tạo đơn hàng mới. Truyền userId và danh sách items (productId + quantity)."
+					}
+				},
+				{
+					"name": "Cập nhật trạng thái Order",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"Đã xác nhận\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/orders/:id/status",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "orders", ":id", "status"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1",
+									"description": "ID của đơn hàng cần cập nhật"
+								}
+							]
+						},
+						"description": "Cập nhật trạng thái đơn hàng. Các trạng thái: Chờ xử lý, Đã xác nhận, Đang giao, Đã giao, Đã hủy."
+					}
+				}
+			]
+		}
+	]
+}
